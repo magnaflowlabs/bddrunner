@@ -30,10 +30,20 @@ git clone https://github.com/magnaflowlabs/bddrunner.git
 cd bddrunner
 
 # Build the binary
-go build -o bddrunner .
+make build
 
 # Or install directly from GitHub
 go install github.com/magnaflowlabs/bddrunner@latest
+```
+
+### Version Information
+
+```bash
+# Show version information
+./bddrunner -version
+
+# Show build information
+make version
 ```
 
 ### Basic Usage
@@ -297,27 +307,30 @@ make build
 # Build for Linux
 make build-linux
 
-# Run tests
-make test
+# Show version information
+make version
 
-# Run example tests
-make test-examples
-
-# Run all tests
-make test-all
+# Clean build artifacts
+make clean
 ```
 
 ### Testing
 
 ```bash
-# Run test suite
+# Run unit tests
+make test
+
+# Run example tests
+make test-examples
+
+# Run testdata tests
+make test-testdata
+
+# Run all tests
+make test-all
+
+# Run comprehensive test suite
 ./test.sh
-
-# Run specific test
-./bddrunner -config testdata/basic_expr_test.yaml
-
-# Run with debug
-./bddrunner -config testdata/basic_expr_test.yaml -debug
 ```
 
 ## 🤝 Contributing
