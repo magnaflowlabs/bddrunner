@@ -1,0 +1,23 @@
+# Basic expression functionality test
+vars:
+  test_string: "hello world"
+  test_number: 123
+
+scenarios:
+  - name: "basic_expr_test"
+    steps:
+      # Test variable setting
+      - given: "set_var"
+        key: "my_var"
+        value: test_string
+      
+      # Wait a bit
+      - when: "sleep_ms"
+        ms: 100
+      
+      # Verify variable setting
+      - then: "expect"
+        condition: "my_var == 'hello world'"
+      
+      - then: "log"
+        message: '"Basic expr test completed successfully"'

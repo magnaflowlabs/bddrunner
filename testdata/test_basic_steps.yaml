@@ -1,0 +1,20 @@
+# Test basic BDD steps
+scenarios:
+  - name: "test_basic_steps"
+    steps:
+      - given: "set_var"
+        key: "test_string"
+        value: '"hello world"'
+      - given: "set_var"
+        key: "test_number"
+        value: "42"
+      - given: "set_var"
+        key: "test_boolean"
+        value: "true"
+      - when: "sleep_ms"
+        ms: 50
+      - then: "set_var"
+        key: "result"
+        value: '"basic_test_completed"'
+      - then: "log"
+        message: '"Basic steps test completed"'

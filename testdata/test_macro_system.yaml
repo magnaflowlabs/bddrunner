@@ -1,0 +1,51 @@
+# Test macro system functionality
+scenarios:
+  - name: "test_macro_system"
+    steps:
+      - call: "setup_user"
+        args: ['"alice"', "30"]
+      - call: "setup_config"
+        args: ['"production"', "true"]
+      - when: "sleep_ms"
+        ms: 50
+      - then: "set_var"
+        key: "final_result"
+        value: "user_name + '_' + string(user_age) + '_' + env_name"
+      - then: "log"
+        message: '"Macro system test completed"'
+
+macros:
+  setup_user:
+    params: ["name", "age"]
+    steps:
+      - given: "set_var"
+        key: "user_name"
+        value: "${name}"
+      - given: "set_var"
+        key: "user_age"
+        value: "${age}"
+      - given: "set_var"
+        key: "user_status"
+        value: '"active"'
+
+  setup_config:
+    params: ["env", "debug"]
+    steps:
+      - given: "set_var"
+        key: "env_name"
+        value: "${env}"
+      - given: "set_var"
+        key: "debug_mode"
+        value: "${debug}"
+      - call: "setup_logging"
+        args: ['"info"']
+
+  setup_logging:
+    params: ["level"]
+    steps:
+      - given: "set_var"
+        key: "log_level"
+        value: "${level}"
+      - given: "set_var"
+        key: "log_enabled"
+        value: "true"

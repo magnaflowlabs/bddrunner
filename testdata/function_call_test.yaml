@@ -1,0 +1,21 @@
+# Function call test
+vars:
+  test_origin: "https://www.test.top"
+  test_cross_origin: false
+
+scenarios:
+  - name: "function_call_test"
+    steps:
+      # Test simple function call
+      - given: "set_var"
+        key: "test_result"
+        value: "now_ms()"
+      
+      - when: "sleep_ms"
+        ms: 100
+      
+      - then: "expect"
+        condition: "test_result > 0"
+      
+      - then: "log"
+        message: '"Function call test passed, now_ms = " + string(test_result)'

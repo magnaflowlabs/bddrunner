@@ -1,0 +1,64 @@
+# Basic BDD Runner Example
+# This example demonstrates basic BDD Runner functionality
+
+vars:
+  api_url: "https://api.example.com"
+  ws_url: "wss://ws.example.com/websocket"
+  test_user: "testuser"
+  test_password: "testpass"
+
+scenarios:
+  - name: "basic_api_test"
+    steps:
+      # Setup test data
+      - given: "set_var"
+        key: "user_id"
+        value: "uuid_v4()"
+      
+      - given: "set_var"
+        key: "timestamp"
+        value: "now_ms()"
+      
+      # Make HTTP API call
+      - when: "http_api"
+        url: api_url + "/users"
+        method: '"POST"'
+        headers:
+          Content-Type: '"application/json"'
+        body_obj:
+          username: test_user
+          password: test_password
+          user_id: "user_id"
+        out_var: "create_result"
+      
+      # Verify response
+      - then: "expect"
+        condition: "create_result.status == 201"
+        message: '"User creation failed"'
+      
+      - then: "log"
+        message: '"User created successfully with ID: " + create_result.body.user_id'
+
+  - name: "websocket_test"
+    steps:
+      # Connect to WebSocket
+      - given: "ws_connect"
+        url: ws_url
+        out_var: "ws_conn"
+      
+      # Send authentication request
+      - when: "ws_api"
+        conn: "ws_conn"
+        method: '"auth"'
+        params:
+          username: test_user
+          password: test_password
+        out_var: "auth_result"
+      
+      # Verify authentication
+      - then: "expect"
+        condition: "auth_result.success == true"
+        message: '"Authentication failed"'
+      
+      - then: "log"
+        message: '"WebSocket authentication successful"'

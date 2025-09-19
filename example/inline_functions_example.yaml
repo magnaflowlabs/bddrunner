@@ -1,0 +1,132 @@
+# Inline Functions Example
+# This example demonstrates various inline functions available in BDD Runner
+
+vars:
+  api_url: '"https://api.example.com"'
+
+scenarios:
+  - name: "time_and_id_functions"
+    steps:
+      # Generate unique identifiers
+      - given: "set_var"
+        key: "request_id"
+        value: "uuid_v4()"
+      
+      - given: "set_var"
+        key: "session_id"
+        value: "uuid_v4()"
+      
+      # Get current timestamps
+      - given: "set_var"
+        key: "start_time_ms"
+        value: "now_ms()"
+      
+      - given: "set_var"
+        key: "start_time_ts"
+        value: "now_ts()"
+      
+      - when: "sleep_ms"
+        ms: 100
+      
+      # Calculate duration
+      - then: "set_var"
+        key: "duration_ms"
+        value: "now_ms() - start_time_ms"
+      
+      - then: "expect"
+        condition: "duration_ms >= 100"
+        message: '"Duration calculation failed"'
+      
+      - then: "log"
+        message: '"Request ID: " + request_id + ", Duration: " + string(duration_ms) + "ms"'
+
+  - name: "string_and_encoding_functions"
+    steps:
+      # Generate random data
+      - given: "set_var"
+        key: "random_string"
+        value: "random_string(16)"
+      
+      - given: "set_var"
+        key: "test_data"
+        value: '"Hello, BDD Runner!"'
+      
+      # Test encoding functions
+      - given: "set_var"
+        key: "base64_encoded"
+        value: "base64_encode(test_data)"
+      
+      - given: "set_var"
+        key: "json_encoded"
+        value: "json_encode({message: test_data, timestamp: now_ms()})"
+      
+      - when: "sleep_ms"
+        ms: 50
+      
+      # Test decoding functions
+      - then: "set_var"
+        key: "base64_decoded"
+        value: "base64_decode(base64_encoded)"
+      
+      - then: "set_var"
+        key: "json_decoded"
+        value: "json_decode(json_encoded)"
+      
+      # Verify encoding/decoding
+      - then: "expect"
+        condition: "base64_decoded == test_data"
+        message: '"Base64 encoding/decoding failed"'
+      
+      - then: "expect"
+        condition: "json_decoded.message == test_data"
+        message: '"JSON encoding/decoding failed"'
+      
+      - then: "log"
+        message: '"String and encoding functions test completed"'
+
+  - name: "hash_functions"
+    steps:
+      # Test data for hashing
+      - given: "set_var"
+        key: "plain_text"
+        value: '"sensitive_data_123"'
+      
+      - given: "set_var"
+        key: "secret_key"
+        value: '"my_secret_key"'
+      
+      # Generate hashes
+      - given: "set_var"
+        key: "md5_result"
+        value: "md5_hash(plain_text)"
+      
+      - given: "set_var"
+        key: "sha256_result"
+        value: "sha256_hash(plain_text)"
+      
+      - given: "set_var"
+        key: "hmac_result"
+        value: "hmac_sha256(plain_text, secret_key)"
+      
+      - when: "sleep_ms"
+        ms: 50
+      
+      # Verify hash generation
+      - then: "expect"
+        condition: "md5_result != ''"
+        message: '"MD5 hash generation failed"'
+      
+      - then: "expect"
+        condition: "sha256_result != ''"
+        message: '"SHA256 hash generation failed"'
+      
+      - then: "expect"
+        condition: "hmac_result != ''"
+        message: '"HMAC hash generation failed"'
+      
+      - then: "log"
+        message: '"Hash functions test completed"'
+      - then: "log"
+        message: '"MD5: " + md5_result'
+      - then: "log"
+        message: '"SHA256: " + sha256_result'

@@ -1,0 +1,26 @@
+scenarios:
+  - name: test_inline_functions
+    steps:
+      - given: "set_var"
+        key: "random_str"
+        value: "random_string(10)"
+      - given: "set_var"
+        key: "current_time"
+        value: "now_ms()"
+      - given: "set_var"
+        key: "uuid"
+        value: "uuid_v4()"
+      - given: "set_var"
+        key: "encoded"
+        value: "base64_encode('hello world')"
+      - given: "set_var"
+        key: "hashed"
+        value: "sha256_hash('test data')"
+      - when: "sleep_ms"
+        ms: 50
+      - then: "set_var"
+        key: "decoded"
+        value: "base64_decode(encoded)"
+      - then: "set_var"
+        key: "result"
+        value: '"inline_functions_test_completed"'

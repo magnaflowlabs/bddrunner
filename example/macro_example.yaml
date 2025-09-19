@@ -1,0 +1,94 @@
+# Macro System Example
+# This example demonstrates how to use macros for reusable test steps
+
+vars:
+  base_url: "https://api.example.com"
+  admin_user: "admin"
+  admin_password: "admin123"
+
+scenarios:
+  - name: "user_management_test"
+    steps:
+      # Setup admin session using macro
+      - call: "admin_login"
+        args: [admin_user, admin_password]
+      
+      # Create test user using macro
+      - call: "create_user"
+        args: ['"john_doe"', '"john@example.com"', '"password123"']
+      
+      # Main action - update user profile
+      - when: "call"
+        macro: "update_user_profile"
+        args: ["created_user_id", '"John Doe"', '"Senior Developer"']
+      
+      # Verify results
+      - then: "expect"
+        condition: "profile_update_success == true"
+        message: '"Profile update failed"'
+      
+      - then: "log"
+        message: '"User management test completed successfully"'
+
+macros:
+  admin_login:
+    params: ["username", "password"]
+    steps:
+      - given: "http_api"
+        url: base_url + "/auth/login"
+        method: '"POST"'
+        body_obj:
+          username: "${username}"
+          password: "${password}"
+        out_var: "login_result"
+      
+      - given: "expect"
+        condition: "login_result.status == 200"
+        message: '"Admin login failed"'
+      
+      - given: "set_var"
+        key: "admin_token"
+        value: "login_result.body.token"
+      
+      - given: "set_var"
+        key: "admin_session"
+        value: '"active"'
+
+  create_user:
+    params: ["username", "email", "password"]
+    steps:
+      - given: "set_var"
+        key: "new_user_id"
+        value: "uuid_v4()"
+      
+      - given: "http_api"
+        url: base_url + "/users"
+        method: '"POST"'
+        headers:
+          Authorization: '"Bearer " + admin_token'
+        body_obj:
+          username: "${username}"
+          email: "${email}"
+          password: "${password}"
+        out_var: "create_result"
+      
+      - given: "set_var"
+        key: "created_user_id"
+        value: "create_result.body.id"
+
+  update_user_profile:
+    params: ["user_id", "full_name", "title"]
+    steps:
+      - given: "http_api"
+        url: base_url + "/users/" + "${user_id}"
+        method: '"PUT"'
+        headers:
+          Authorization: '"Bearer " + admin_token'
+        body_obj:
+          full_name: "${full_name}"
+          title: "${title}"
+        out_var: "update_result"
+      
+      - given: "set_var"
+        key: "profile_update_success"
+        value: "update_result.status == 200"

@@ -1,0 +1,32 @@
+# Test condition and message field expansion
+vars:
+  test_string: "hello world"
+  test_number: 123
+
+scenarios:
+  - name: "condition_message_expand_test"
+    steps:
+      # Set variables
+      - given: "set_var"
+        key: "my_var"
+        value: test_string
+      
+      - given: "set_var"
+        key: "my_number"
+        value: test_number
+      
+      # Wait a bit
+      - when: "sleep_ms"
+        ms: 100
+      
+      # Test condition field expansion (with variable reference)
+      - then: "expect"
+        condition: "my_var != ''"
+        message: '"Variable my_var = " + my_var'
+      
+      # Test message field expansion (with variable reference)
+      - then: "log"
+        message: '"Number is " + string(my_number)'
+      
+      - then: "log"
+        message: '"Condition and message expand test completed"'
